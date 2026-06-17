@@ -1,3 +1,57 @@
 <resources>
     <string name="app_name">etherfi</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_withdraw">Withdraw</string>
+    <string name="nav_transfer">Transfer</string>
+
+    <!-- Shared -->
+    <string name="amount_eth_label">Amount (ETH)</string>
+    <string name="action_continue">Continue</string>
+    <string name="fetching_quotation">Fetching quotation...</string>
+    <string name="transaction_id">ID: %1$s</string>
+    <string name="error_quote_failed">Failed to fetch quotation: %1$s</string>
+    <string name="error_quote_expired">Quotation has expired. Please try again.</string>
+    <string name="error_signing_failed">Signing failed: %1$s</string>
+
+    <!-- Shared signing error fragments (embedded in error_signing_failed) -->
+    <string name="signing_error_timed_out">timed out</string>
+    <string name="signing_error_rejected">rejected</string>
+    <string name="signing_error_expired">expired</string>
+    <string name="signing_error_in_progress">another signing in progress</string>
+
+    <!-- Transfer -->
+    <string name="transfer_title">Transfer</string>
+    <string name="transfer_recipient_label">Recipient address</string>
+    <string name="transfer_submitting">Submitting transfer...</string>
+    <string name="transfer_submitted">Transfer Submitted</string>
+    <string name="transfer_new">New Transfer</string>
+    <string name="error_submit_transfer_failed">Failed to submit transfer: %1$s</string>
+
+    <!-- Withdrawal -->
+    <string name="withdrawal_title">Withdrawal</string>
+    <string name="withdrawal_submitting">Submitting transaction...</string>
+    <string name="withdrawal_submitted">Transaction Submitted</string>
+    <string name="withdrawal_new">New Withdrawal</string>
+    <string name="error_submit_transaction_failed">Failed to submit transaction: %1$s</string>
+
+    <!-- Signing -->
+    <string name="signing_title">Sign Operation</string>
+    <string name="signing_select_method">Select signing method</string>
+    <string name="signing_connect_and_sign">Connect &amp; Sign</string>
+    <string name="signing_sign">Sign</string>
+    <string name="signing_retry">Retry</string>
+    <string name="signing_method_connected">Connected</string>
+    <string name="signing_error_timeout">Signing timed out</string>
+    <string name="signing_error_rejected_full">Signing was rejected</string>
+    <string name="signing_error_expired_full">Quotation has expired</string>
+    <string name="signing_error_in_progress_full">Another signing operation is in progress</string>
+    <string name="signing_error_network">Network error: %1$s</string>
+
+    <!-- Wallet -->
+    <string name="wallet_disconnect">Disconnect</string>
+    <string name="wallet_connecting">Connecting to wallet...</string>
+    <string name="wallet_connection_error">Connection error: %1$s</string>
+    <string name="wallet_retry_connection">Retry Connection</string>
+    <string name="wallet_connect_external">Connect External Wallet</string>
 </resources>

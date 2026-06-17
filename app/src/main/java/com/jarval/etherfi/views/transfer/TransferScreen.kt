@@ -22,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jarval.etherfi.R
 import com.jarval.etherfi.core.signing.model.SigningError
 
 @Composable
@@ -54,8 +56,8 @@ internal fun TransferContent(
     Box(modifier = Modifier.fillMaxSize()) {
         when {
             state.result != null -> SuccessView(result = state.result, onReset = onReset)
-            state.isSubmitting -> LoadingView("Submitting transfer...")
-            state.isFetchingQuote -> LoadingView("Fetching quotation...")
+            state.isSubmitting -> LoadingView(stringResource(R.string.transfer_submitting))
+            state.isFetchingQuote -> LoadingView(stringResource(R.string.fetching_quotation))
             else -> InputView(
                 state = state,
                 onRecipientChanged = onRecipientChanged,
@@ -81,7 +83,7 @@ private fun InputView(
     ) {
         Spacer(modifier = Modifier.height(32.dp))
 
-        Text(text = "Transfer", style = MaterialTheme.typography.headlineMedium)
+        Text(text = stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineMedium)
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -93,7 +95,7 @@ private fun InputView(
         OutlinedTextField(
             value = state.recipient,
             onValueChange = onRecipientChanged,
-            label = { Text("Recipient address") },
+            label = { Text(stringResource(R.string.transfer_recipient_label)) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
         )
@@ -103,7 +105,7 @@ private fun InputView(
         OutlinedTextField(
             value = state.amount,
             onValueChange = onAmountChanged,
-            label = { Text("Amount (ETH)") },
+            label = { Text(stringResource(R.string.amount_eth_label)) },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -116,7 +118,7 @@ private fun InputView(
             modifier = Modifier.fillMaxWidth(),
             enabled = state.recipient.isNotBlank() && state.amount.isNotBlank(),
         ) {
-            Text("Continue")
+            Text(stringResource(R.string.action_continue))
         }
     }
 }
@@ -144,20 +146,20 @@ private fun SuccessView(result: TransferResult, onReset: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "Transfer Submitted",
+            text = stringResource(R.string.transfer_submitted),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.height(8.dp))
         if (result is TransferResult.Success) {
             Text(
-                text = "ID: ${result.transactionId}",
+                text = stringResource(R.string.transaction_id, result.transactionId),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Spacer(modifier = Modifier.height(32.dp))
-        OutlinedButton(onClick = onReset) { Text("New Transfer") }
+        OutlinedButton(onClick = onReset) { Text(stringResource(R.string.transfer_new)) }
     }
 }
 
@@ -178,17 +180,21 @@ private fun ErrorBanner(error: TransferError) {
     }
 }
 
+@Composable
 private fun errorMessage(error: TransferError): String = when (error) {
-    is TransferError.QuoteFailed -> "Failed to fetch quotation: ${error.message}"
-    is TransferError.QuoteExpired -> "Quotation has expired. Please try again."
-    is TransferError.SigningFailed -> "Signing failed: ${signingErrorMessage(error.reason)}"
-    is TransferError.SubmitFailed -> "Failed to submit transfer: ${error.message}"
+    is TransferError.QuoteFailed -> stringResource(R.string.error_quote_failed, error.message)
+    is TransferError.QuoteExpired -> stringResource(R.string.error_quote_expired)
+    is TransferError.SigningFailed ->
+        stringResource(R.string.error_signing_failed, signingErrorMessage(error.reason))
+    is TransferError.SubmitFailed ->
+        stringResource(R.string.error_submit_transfer_failed, error.message)
 }
 
+@Composable
 private fun signingErrorMessage(error: SigningError): String = when (error) {
-    is SigningError.Timeout -> "timed out"
-    is SigningError.Rejected -> "rejected"
-    is SigningError.Expired -> "expired"
-    is SigningError.AlreadyInProgress -> "another signing in progress"
+    is SigningError.Timeout -> stringResource(R.string.signing_error_timed_out)
+    is SigningError.Rejected -> stringResource(R.string.signing_error_rejected)
+    is SigningError.Expired -> stringResource(R.string.signing_error_expired)
+    is SigningError.AlreadyInProgress -> stringResource(R.string.signing_error_in_progress)
     is SigningError.Network -> error.message
 }

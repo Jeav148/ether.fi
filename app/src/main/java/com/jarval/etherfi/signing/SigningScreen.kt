@@ -25,9 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jarval.etherfi.R
 import com.jarval.etherfi.core.signing.model.SignMethod
 import com.jarval.etherfi.core.signing.model.SigningError
 import com.jarval.etherfi.wallet.WalletConnectionState
@@ -71,7 +73,7 @@ private fun SigningContent(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Sign Operation",
+                text = stringResource(R.string.signing_title),
                 style = MaterialTheme.typography.headlineMedium,
             )
 
@@ -88,7 +90,7 @@ private fun SigningContent(
             Spacer(modifier = Modifier.height(32.dp))
 
             Text(
-                text = "Select signing method",
+                text = stringResource(R.string.signing_select_method),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -164,7 +166,7 @@ private fun WalletControls(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onDisconnect) {
-                    Text("Disconnect")
+                    Text(stringResource(R.string.wallet_disconnect))
                 }
             }
         }
@@ -177,7 +179,7 @@ private fun WalletControls(
                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Connecting to wallet...",
+                    text = stringResource(R.string.wallet_connecting),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -185,17 +187,17 @@ private fun WalletControls(
         is WalletConnectionState.Error -> {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Connection error: ${walletState.message}",
+                    text = stringResource(R.string.wallet_connection_error, walletState.message),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
-                TextButton(onClick = onConnect) { Text("Retry Connection") }
+                TextButton(onClick = onConnect) { Text(stringResource(R.string.wallet_retry_connection)) }
             }
         }
         is WalletConnectionState.Disconnected -> {
             if (!isConnecting) {
                 TextButton(onClick = onConnect) {
-                    Text("Connect External Wallet")
+                    Text(stringResource(R.string.wallet_connect_external))
                 }
             }
         }
@@ -212,8 +214,8 @@ private fun SignButton(
 
     val buttonText = when {
         state.isSigning -> null
-        isEoaNotConnected -> "Connect & Sign"
-        else -> "Sign"
+        isEoaNotConnected -> stringResource(R.string.signing_connect_and_sign)
+        else -> stringResource(R.string.signing_sign)
     }
 
     Button(
@@ -274,7 +276,7 @@ private fun MethodCard(
             )
             if (isEoa && walletState is WalletConnectionState.Connected) {
                 Text(
-                    text = "Connected",
+                    text = stringResource(R.string.signing_method_connected),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -302,19 +304,20 @@ private fun ErrorBanner(
             )
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedButton(onClick = onRetry) {
-                Text("Retry")
+                Text(stringResource(R.string.signing_retry))
             }
         }
     }
 }
 
+@Composable
 private fun errorMessage(error: SigningError): String =
     when (error) {
-        is SigningError.Timeout -> "Signing timed out"
-        is SigningError.Rejected -> "Signing was rejected"
-        is SigningError.Expired -> "Quotation has expired"
+        is SigningError.Timeout -> stringResource(R.string.signing_error_timeout)
+        is SigningError.Rejected -> stringResource(R.string.signing_error_rejected_full)
+        is SigningError.Expired -> stringResource(R.string.signing_error_expired_full)
         is SigningError.AlreadyInProgress ->
-            "Another signing operation is in progress"
+            stringResource(R.string.signing_error_in_progress_full)
         is SigningError.Network ->
-            "Network error: ${error.message}"
+            stringResource(R.string.signing_error_network, error.message)
     }

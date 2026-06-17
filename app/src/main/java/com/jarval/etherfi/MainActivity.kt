@@ -16,9 +16,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -43,11 +45,11 @@ import javax.inject.Inject
 
 private enum class TopLevelDestination(
     val route: Any,
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    WITHDRAWAL(WithdrawalScreen, "Withdraw", Icons.AutoMirrored.Filled.ExitToApp),
-    TRANSFER(TransferScreen, "Transfer", Icons.AutoMirrored.Filled.Send),
+    WITHDRAWAL(WithdrawalScreen, R.string.nav_withdraw, Icons.AutoMirrored.Filled.ExitToApp),
+    TRANSFER(TransferScreen, R.string.nav_transfer, Icons.AutoMirrored.Filled.Send),
 }
 
 @AndroidEntryPoint
@@ -103,9 +105,10 @@ private fun BottomBar(navController: NavHostController) {
 
     NavigationBar {
         TopLevelDestination.entries.forEach { destination ->
+            val label = stringResource(destination.labelRes)
             NavigationBarItem(
-                icon = { Icon(destination.icon, contentDescription = destination.label) },
-                label = { Text(destination.label) },
+                icon = { Icon(destination.icon, contentDescription = label) },
+                label = { Text(label) },
                 selected = currentDestination?.hierarchy?.any {
                     it.hasRoute(destination.route::class)
                 } == true,

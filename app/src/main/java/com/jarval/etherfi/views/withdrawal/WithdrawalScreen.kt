@@ -22,10 +22,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jarval.etherfi.R
 import com.jarval.etherfi.core.signing.model.SigningError
 
 @Composable
@@ -55,8 +57,8 @@ internal fun WithdrawalContent(
                 result = state.result,
                 onNewWithdrawal = onReset,
             )
-            state.isSubmitting -> LoadingView("Submitting transaction...")
-            state.isFetchingQuote -> LoadingView("Fetching quotation...")
+            state.isSubmitting -> LoadingView(stringResource(R.string.withdrawal_submitting))
+            state.isFetchingQuote -> LoadingView(stringResource(R.string.fetching_quotation))
             else -> InputView(
                 state = state,
                 onAmountChanged = onAmountChanged,
@@ -81,7 +83,7 @@ private fun InputView(
         Spacer(modifier = Modifier.height(32.dp))
 
         Text(
-            text = "Withdrawal",
+            text = stringResource(R.string.withdrawal_title),
             style = MaterialTheme.typography.headlineMedium,
         )
 
@@ -95,7 +97,7 @@ private fun InputView(
         OutlinedTextField(
             value = state.amount,
             onValueChange = onAmountChanged,
-            label = { Text("Amount (ETH)") },
+            label = { Text(stringResource(R.string.amount_eth_label)) },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
@@ -108,7 +110,7 @@ private fun InputView(
             modifier = Modifier.fillMaxWidth(),
             enabled = state.amount.isNotBlank(),
         ) {
-            Text("Continue")
+            Text(stringResource(R.string.action_continue))
         }
     }
 }
@@ -142,7 +144,7 @@ private fun SuccessView(
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "Transaction Submitted",
+            text = stringResource(R.string.withdrawal_submitted),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
         )
@@ -151,7 +153,7 @@ private fun SuccessView(
 
         if (result is WithdrawalResult.Success) {
             Text(
-                text = "ID: ${result.transactionId}",
+                text = stringResource(R.string.transaction_id, result.transactionId),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -160,7 +162,7 @@ private fun SuccessView(
         Spacer(modifier = Modifier.height(32.dp))
 
         OutlinedButton(onClick = onNewWithdrawal) {
-            Text("New Withdrawal")
+            Text(stringResource(R.string.withdrawal_new))
         }
     }
 }
@@ -182,17 +184,21 @@ private fun ErrorBanner(error: WithdrawalError) {
     }
 }
 
+@Composable
 private fun errorMessage(error: WithdrawalError): String = when (error) {
-    is WithdrawalError.QuoteFailed -> "Failed to fetch quotation: ${error.message}"
-    is WithdrawalError.QuoteExpired -> "Quotation has expired. Please try again."
-    is WithdrawalError.SigningFailed -> "Signing failed: ${signingErrorMessage(error.reason)}"
-    is WithdrawalError.SubmitFailed -> "Failed to submit transaction: ${error.message}"
+    is WithdrawalError.QuoteFailed -> stringResource(R.string.error_quote_failed, error.message)
+    is WithdrawalError.QuoteExpired -> stringResource(R.string.error_quote_expired)
+    is WithdrawalError.SigningFailed ->
+        stringResource(R.string.error_signing_failed, signingErrorMessage(error.reason))
+    is WithdrawalError.SubmitFailed ->
+        stringResource(R.string.error_submit_transaction_failed, error.message)
 }
 
+@Composable
 private fun signingErrorMessage(error: SigningError): String = when (error) {
-    is SigningError.Timeout -> "timed out"
-    is SigningError.Rejected -> "rejected"
-    is SigningError.Expired -> "expired"
-    is SigningError.AlreadyInProgress -> "another signing in progress"
+    is SigningError.Timeout -> stringResource(R.string.signing_error_timed_out)
+    is SigningError.Rejected -> stringResource(R.string.signing_error_rejected)
+    is SigningError.Expired -> stringResource(R.string.signing_error_expired)
+    is SigningError.AlreadyInProgress -> stringResource(R.string.signing_error_in_progress)
     is SigningError.Network -> error.message
 }
